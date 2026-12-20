@@ -2,7 +2,7 @@
 const $=x=>document.getElementById(x);
 const translations={
 world:['Королевство','Qirollik'],map:['Карта королевства','Qirollik xaritasi'],chapter:['ГЛАВА I · ФАЛЬКОНИЯ','I BOB · FALKONIYA'],village:['Деревня Рассвета','Tong qishlog‘i'],solo:['Одиночное приключение','Yakka sarguzasht'],move:['Движение','Harakat'],talk:['Взаимодействовать','Muloqot'],bag:['Инвентарь','Inventar'],guide:['Гайд','Qo‘llanma'],task:['Задание','Topshiriq'],start:['Начать задание','Topshiriqni boshlash'],next:['Следующий квест','Keyingi kvest'],retry:['Повторить гайд','Qo‘llanmani takrorlash'],progress:['ПРОГРЕСС КАМПАНИИ','KAMPANIYA JARAYONI'],gold:['золота','oltin'],library:['Библиотека Кодекса','Kodeks kutubxonasi'],back:['Вернуться в деревню','Qishloqqa qaytish'],demo:['Тестовая сборка · Прогресс хранится на устройстве','Sinov versiyasi · Natijalar qurilmada saqlanadi'],updates:['Обновления','Yangilanishlar']};
-let saved={};try{saved=JSON.parse(localStorage.getItem('falcon-v01')||'{}')||{}}catch{}
+let saved={};try{saved=JSON.parse(localStorage.getItem(slot)||'{}')||{}}catch{}
 const state={lang:saved.lang===1?1:0,done:Math.min(18,Math.max(0,Number(saved.done)||0)),name:['Adventurer','Falcon','Knight','Wizard','Ranger'].includes(saved.name)?saved.name:'Adventurer',view:'game',tab:'guide',q:0,failed:false,won:false,variant:0,health:5};
 state.q=Math.min(17,state.done);
 const tr=(ru,uz)=>state.lang?uz:ru;
@@ -21,10 +21,10 @@ const wiki=[
 ['Списки','Ro‘yxatlar',['Список хранит несколько значений. Индекс первого элемента — 0.','Ro‘yxat bir nechta qiymat saqlaydi. Birinchi element indeksi 0.'],'items = ["Sword", "Shield"]\nprint(items[0])','Sword'],
 ['Функции','Funksiyalar',['def определяет функцию. return возвращает результат.','def funksiyani aniqlaydi. return natijani qaytaradi.'],'def add(a, b):\n    return a + b\nprint(add(2, 3))','5']
 ];
-function showTab(tab){state.tab=tab;$('guide').hidden=tab!=='guide';$('task').hidden=tab!=='task';$('guideTab').classList.toggle('selected',tab==='guide');$('taskTab').classList.toggle('selected',tab==='task')}
+function showTab(tab){document.body.classList.toggle('answering',tab==='task');state.tab=tab;$('guide').hidden=tab!=='guide';$('task').hidden=tab!=='task';$('guideTab').classList.toggle('selected',tab==='guide');$('taskTab').classList.toggle('selected',tab==='task')}
 function view(name){state.view=name;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==name);document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===name));keys.clear();if(name==='wiki')renderWiki();if(name==='map')renderMap()}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));$('brand').onclick=e=>{e.preventDefault();view('game')};$('language').onclick=()=>{state.lang=1-state.lang;sync()};
-let articleIndex=0;function renderWiki(){const f=$('search').value.toLowerCase();const list=$('articles');list.replaceChildren();wiki.forEach((w,i)=>{if(f&&!w[0].toLowerCase().includes(f)&&!w[1].toLowerCase().includes(f)&&!w[3].toLowerCase().includes(f))return;const b=document.createElement('button');b.textContent=w[state.lang];b.onclick=()=>{articleIndex=i;renderWiki()};list.append(b)});const w=wiki[articleIndex];const a=$('article');a.replaceChildren();for(const [tag,txt] of [['h2',w[state.lang]],['p',w[2][state.lang]],['pre',w[3]],['h3',tr('Результат','Natija')],['pre',w[4]]]){const e=document.createElement(tag);e.textContent=txt;a.append(e)}}$('search').oninput=renderWiki;
+let articleIndex=0,page=0;function renderWiki(){const f=$('search').value.toLowerCase();const list=$('articles');list.replaceChildren();wiki.forEach((w,i)=>{if(f&&!w[0].toLowerCase().includes(f)&&!w[1].toLowerCase().includes(f)&&!w[3].toLowerCase().includes(f))return;const b=document.createElement('button');b.textContent=w[state.lang];b.onclick=()=>{articleIndex=i;list.closest('.wikiwrap').classList.add('detail');renderWiki()};list.append(b)});let all=[...list.children],count=Math.max(1,Math.ceil(all.length/5));page=Math.min(count-1,page);all.forEach((b,i)=>{b.hidden=Math.floor(i/5)!==page;b.classList.toggle('current',b.textContent===wiki[articleIndex][state.lang])});let pg=$('pages');pg.replaceChildren();btn(pg,'−',()=>{page--;renderWiki()}).disabled=!page;pg.append(' '+(page+1)+' / '+count+' ');btn(pg,'+',()=>{page++;renderWiki()}).disabled=page>=count-1;if(!all.length)list.textContent=tr('Нет совпадений','Natija yo‘q');const w=wiki[articleIndex];const a=$('article');a.replaceChildren();btn(a,tr('Все статьи','Barcha maqolalar'),()=>a.closest('.wikiwrap').classList.remove('detail'),'allarticles');for(const [tag,txt] of [['h2',w[state.lang]],['p',w[2][state.lang]],['pre',w[3]],['h3',tr('Результат','Natija')],['pre',w[4]]]){const e=document.createElement(tag);e.textContent=txt;a.append(e)}}$('search').oninput=()=>{page=0;renderWiki()};
 function modal(title,body){$('modalBody').replaceChildren();let h=document.createElement('h2');h.textContent=title;let p=document.createElement('p');p.textContent=body;$('modalBody').append(h,p);if(!$('modal').open)$('modal').showModal()}
 $('settings').onclick=()=>{keys.clear();modal(tr('Настройки','Sozlamalar'),tr('Выбери вымышленное имя. Настоящие данные не нужны.','To‘qima nom tanla. Haqiqiy ma’lumot kerak emas.'));const s=document.createElement('select');['Adventurer','Falcon','Knight','Wizard','Ranger'].forEach(x=>{const o=document.createElement('option');o.textContent=x;o.value=x; s.append(o)});s.value=state.name;s.onchange=()=>{state.name=s.value;sync()};$('modalBody').append(s)};
 function marker(x,y,text){ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#0b1320e0';ctx.fillRect(x-ctx.measureText(text).width/2-5,y-13,ctx.measureText(text).width+10,17);ctx.fillStyle='#f5e7c4';ctx.fillText(text,x,y)}
@@ -55,10 +55,10 @@ lesson(['Варг • Последняя печать','Varg • So‘nggi muhr'
 const loot=new Set((saved.loot||[]).filter(i=>[0,1,2].includes(i))), attempts=saved.attempts||{};
 let strikes=0,burst=0;
 const gold=()=>state.done*25+loot.size*50;
-function save(){try{localStorage.setItem('falcon-v01',JSON.stringify({lang:state.lang,name:state.name,done:state.done,loot:[...loot],attempts}))}catch{}}
+function save(){cloudSave();try{localStorage.setItem(slot,JSON.stringify({lang:state.lang,name:state.name,done:state.done,loot:[...loot],attempts}))}catch{}}
 function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;parent.append(b);return b}
-function refresh(){
- $('player').textContent=state.name;$('level').textContent=tr('Ур. ','Dar. ')+(state.done+1);
+function refresh(){layoutText();
+ $('player').textContent=account?.handle||state.name;$('level').textContent=tr('Ур. ','Dar. ')+(state.done+1);
  $('hearts').textContent='♥ '.repeat(state.health)+'♡ '.repeat(5-state.health);
  $('xpbar').style.width=state.done/18*100+'%';$('money').textContent=gold();
  $('side').textContent='✦ '+tr('Тайники','Sirlar')+' '+loot.size+'/3';
@@ -121,7 +121,7 @@ function interact(){
  let start=z*6+n*2;if(!z)start=[0,1,2][n];let i=L(quests[state.q].npc)===L(actors[z*3+n])?state.q:Math.min(start+(z?1:0),Math.max(start,state.done));
  modal(L(actors[z*3+n]),i>state.done?tr('Сначала заверши предыдущие задания.','Avval oldingi topshiriqlarni bajar.'):L(quests[i].story));if(i<=state.done)btn($('modalBody'),L(quests[i].title),()=>{$('modal').close();selectQuest(i)},'primary');btn($('modalBody'),tr('Где искать тайник?','Sandiq qayerda?'),$('side').onclick)
 }
-$('interact').onclick=interact;window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(state.view!=='game'||$('modal').open)return;let k=e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key.toLowerCase();k=({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k;if(['w','a','s','d'].includes(k)){e.preventDefault();keys.add(k)}if(k==='e'&&!e.repeat)interact()});window.addEventListener('keyup',e=>{let k=e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key.toLowerCase();keys.delete(({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k)});window.addEventListener('blur',()=>keys.clear());document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k)};b.onpointerup=b.onpointercancel=()=>keys.delete(k);b.onlostpointercapture=()=>keys.delete(k)});
+$('interact').onclick=interact;window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(state.view!=='game'||$('modal').open||document.body.classList.contains('reading'))return;let k=e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key.toLowerCase();k=({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k;if(['w','a','s','d'].includes(k)){e.preventDefault();keys.add(k)}if(k==='e'&&!e.repeat)interact()});window.addEventListener('keyup',e=>{let k=e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key.toLowerCase();keys.delete(({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k)});window.addEventListener('blur',()=>keys.clear());document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k)};b.onpointerup=b.onpointercancel=()=>keys.delete(k);b.onlostpointercapture=()=>keys.delete(k)});
 const P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 const robe=['#8d58ce','#c15c31','#53854b','#467956','#b34067','#3fa19e','#345ca7','#bd693a','#813586'];
 function draw(x,y,id,t,dir='s',walk=false){
@@ -142,13 +142,13 @@ function draw(x,y,id,t,dir='s',walk=false){
 function light(x,y,r,color){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
 let last=performance.now(),frames=0,ft=last;
 function loop(now){
- requestAnimationFrame(loop);let dt=Math.min(.06,(now-last)/1000),t=now/1000;last=now;if(document.hidden||state.view!=='game'||$('modal').open){ft=now;frames=0;return}
+ requestAnimationFrame(loop);let dt=Math.min(.06,(now-last)/1000),t=now/1000;last=now;if(!canvas.clientWidth||document.hidden||state.view!=='game'||$('modal').open){ft=now;frames=0;return}
  let z=zone(),dx=+keys.has('d')-keys.has('a'),dy=+keys.has('s')-keys.has('w'),v=dt*154/(Math.hypot(dx,dy)||1);
  if(dx||dy)player.dir=dx?(dx>0?'d':'a'):(dy>0?'s':'w');
  if(valid(player.x+dx*v,player.y))player.x+=dx*v;if(valid(player.x,player.y+dy*v))player.y+=dy*v;
- let w=z?640:768,H=w*9/16;
- cam.x=Math.min((z?1280:960)-w,Math.max(0,cam.x+(player.x-w/2-cam.x)*Math.min(1,dt*8)));cam.y=z?0:Math.min(108,Math.max(0,cam.y+(player.y-216-cam.y)*Math.min(1,dt*8)));
- ctx.setTransform(960/w,0,0,960/w,-Math.round(cam.x*960/w),-Math.round(cam.y*960/w));ctx.imageSmoothingEnabled=false;
+ let ratio=canvas.clientWidth/canvas.clientHeight,H=Math.min(z?360:540,(z?1150:900)/ratio),w=H*ratio;
+ cam.x=Math.min((z?1280:960)-w,Math.max(0,cam.x+(player.x-w/2-cam.x)*Math.min(1,dt*8)));cam.y=Math.min((z?360:540)-H,Math.max(0,cam.y+(player.y-H/2-cam.y)*Math.min(1,dt*8)));
+ ctx.setTransform(960/w,0,0,540/H,-Math.round(cam.x*960/w),-Math.round(cam.y*540/H));ctx.imageSmoothingEnabled=false;
  let bg=images[+!!z];if(!bg.naturalWidth)return;
  if(z)ctx.drawImage(bg,0,(z-1)*Math.floor(bg.height/2),bg.width,Math.floor(bg.height/2),0,0,1280,360);else ctx.drawImage(bg,0,0,960,540);
  if(!z){if(state.done>=3){for(let j=0;j<5;j++){let x=657+12*j;P(x,326,12,37,'#53301c');P(x+1,327,10,34,'#bc7638');P(x+2,328,9,3,'#f8bf73');P(x+5,333,2,2,'#674222');P(x+3,338,2,17,'#985025')}}else{ctx.strokeStyle='#ffcf65';ctx.setLineDash([5,4]);ctx.strokeRect(663,328,48,33);ctx.setLineDash([])}}
@@ -157,11 +157,11 @@ function loop(now){
  if(z===1)for(let j=0;j<26;j++){let x=135+j*39+11*Math.sin(t+j),y=175+100*Math.sin(t*.5+j*9);P(x,y,3,3,'#fff995');light(x,y,10,'#fff14577')}
  let [cx,cy]=points[z][3];P(cx-16,cy-22,32,23,'#392139');P(cx-14,cy-20,28,18,'#a55727');P(cx-14,cy-14,28,4,'#ffcb58');P(cx-3,cy-15,6,8,'#ffe07b');if(loot.has(z))P(cx-14,cy-22,28,11,'#241827');else light(cx,cy-16,27,'#ffca5688');
  points[z].slice(0,3).forEach(([x,y],j)=>{let id=3*z+j;if(id===8&&state.done===18)return;draw(x,y,id,t);marker(x,y-(id===8?94:60),L(actors[id]));if(id===8){P(x-48,y-85,96,6,'#351331');P(x-48,y-85,32*(3-strikes),6,'#ee5163')}if(L(actors[id])===L(quests[state.q].npc)){ctx.fillStyle='#ffda66';ctx.font='bold 22px Georgia';ctx.fillText('!',x,y-(id===8?115:79)+Math.sin(t*3)*3)}});
- let {x,y}=player;draw(x,y,-1,t,player.dir,dx||dy);marker(x,y-61,state.name);
+ let {x,y}=player;draw(x,y,-1,t,player.dir,dx||dy);marker(x,y-61,account?.handle||state.name);
  let fy=y-39+4*Math.sin(t*4);P(x-37,fy,16,7,'#512c22');P(x-26,fy-4,7,7,'#ffe9c7');P(x-20,fy,5,3,'#fbb846');for(let s of [-1,1])for(let j=0;j<5;j++)P(x-32+s*j*3,fy-j*Math.sin(t*9)*2,4,5,j>2?'#4d332d':'#c08c45');
  if(burst>0){burst-=dt;for(let i=0;i<18;i++)P(x+Math.cos(i*2)*(1-burst)*63,y-26+Math.sin(i*2)*(1-burst)*60,4,4,'#ffcb60')}
  if(z===1&&loot.has(1)){light(575,84,37,'#6affd4aa');marker(575,85,'✧ C++ ✧')}let n=nearest(),msg=n===3?tr('E · Сундук','E · Sandiq'):n>=0?tr('E · Поговорить','E · Suhbat'):'';
  if(z===1&&player.y<110)msg=tr('E · Руны','E · Runalar');if($('near').textContent!==msg)$('near').textContent=msg;
  if(++frames&&now-ft>=1000){$('fps').textContent=Math.round(frames*1000/(now-ft))+' FPS';ft=now;frames=0}
 }
-spawn();sync();requestAnimationFrame(loop)
+spawn();sync();requestAnimationFrame(loop);setup()
