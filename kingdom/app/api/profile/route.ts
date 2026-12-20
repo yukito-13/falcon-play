@@ -10,7 +10,7 @@ async function handle(req:Request){
  if(req.method==='POST'){
  if(req.headers.get('x-falcon')!=='game'||!req.headers.get('content-type')?.startsWith('application/json'))return reply({},403)
  const b=await req.json() as any
- if(!b||!Number.isInteger(b.done)||b.done<0||b.done>18||!Number.isInteger(b.loot)||b.loot<0||b.loot>7)return reply({},400)
+ if(!b||!Number.isInteger(b.done)||b.done<0||b.done>36||!Number.isInteger(b.loot)||b.loot<0||b.loot>7)return reply({},400)
  if(b.register){
  if(!/^(Falcon|Knight|Wizard|Ranger|Adventurer)-[0-9]{4}$/.test(b.handle)||!/^([5-9]|10|11)[A-D]$/.test(b.guild))return reply({},400)
  const result=await db.prepare('INSERT OR IGNORE INTO heroes(owner,handle,guild,done,loot) VALUES(?,?,?,?,?)').bind(u.userId,b.handle,b.guild,b.done,b.loot).run()
