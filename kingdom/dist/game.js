@@ -1,6 +1,6 @@
 'use strict';
 const $=x=>document.getElementById(x);
-const translations={tg:['✈ Обратная связь','✈ Fikr bildirish'],
+const translations={lesson:['Урок','Dars'],tg:['✈ Обратная связь','✈ Fikr bildirish'],
 world:['Королевство','Qirollik'],map:['Карта королевства','Qirollik xaritasi'],chapter:['ГЛАВА I · ФАЛЬКОНИЯ','I BOB · FALKONIYA'],village:['Деревня Рассвета','Tong qishlog‘i'],solo:['Одиночное приключение','Yakka sarguzasht'],move:['Движение','Harakat'],talk:['Взаимодействовать','Muloqot'],bag:['Инвентарь','Inventar'],guide:['Гайд','Qo‘llanma'],task:['Задание','Topshiriq'],start:['Начать задание','Topshiriqni boshlash'],next:['Следующий квест','Keyingi kvest'],retry:['Повторить гайд','Qo‘llanmani takrorlash'],progress:['ПРОГРЕСС КАМПАНИИ','KAMPANIYA JARAYONI'],gold:['золота','oltin'],library:['Библиотека Кодекса','Kodeks kutubxonasi'],back:['Вернуться в деревню','Qishloqqa qaytish'],demo:['Тестовая сборка · Прогресс хранится на устройстве','Sinov versiyasi · Natijalar qurilmada saqlanadi'],updates:['Обновления','Yangilanishlar']};
 let saved={};try{saved=JSON.parse(localStorage.getItem(slot)||'{}')||{}}catch{}
 const state={lang:saved.lang===1?1:0,done:Math.min(36,Math.max(0,Number(saved.done)||0)),name:['Adventurer','Falcon','Knight','Wizard','Ranger'].includes(saved.name)?saved.name:'Adventurer',view:'game',tab:'guide',q:0,failed:false,won:false,variant:0,health:5};
@@ -57,7 +57,7 @@ let strikes=0,burst=0;
 const gold=()=>state.done*25+loot.size*50;
 function save(){cloudSave();try{localStorage.setItem(slot,JSON.stringify({lang:state.lang,name:state.name,done:state.done,loot:[...loot],attempts}))}catch{}}
 function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;parent.append(b);return b}
-function refresh(){layoutText();
+function refresh(){layoutText();window.lessonUpdate?.();
  $('player').textContent=account?.handle||state.name;$('level').textContent=tr('Ур. ','Dar. ')+(state.done+1);
  $('hearts').textContent='♥ '.repeat(state.health)+'♡ '.repeat(5-state.health);
  $('xpbar').style.width=state.done/36*100+'%';$('money').textContent=gold();
