@@ -41,7 +41,7 @@ function setup(){
  $('profile').onclick=profilePanel;
  $('journal').onclick=()=>{modal(tr('Журнал квестов','Kvestlar jurnali'),$('chapters').textContent);let el=$('modalBody');[...$('steps').children].forEach((b,i)=>{btn(el,b.textContent,()=>{$('modal').close();selectQuest(Math.floor(state.q/6)*6+i)},'option').disabled=b.disabled})};
  $('swap').onclick=()=>{keys.clear();document.body.classList.toggle('reading');layoutText()};
- $('changelog').onclick=()=>modal('v0.4 · Falcon Play',tr('36 квестов. Пиши и исправляй код на Python. Каждый запуск проверяет несколько ситуаций.','36 kvest. Python kodini yoz va tuzat. Har safar bir nechta holat tekshiriladi.'));
+ $('changelog').onclick=()=>modal('v0.5 · Falcon Play',tr('Комната на 45 минут. Учитель видит прогресс и просьбы о помощи. Для входа нужен код урока.','45 daqiqalik dars. O‘qituvchi natija va yordam so‘rovlarini ko‘radi. Dars kodi bilan kiring.'));
  function fit(){let w=innerWidth,h=innerHeight,m=w<720&&h>w;document.body.classList.toggle('mobile',m);if(!m)document.body.classList.remove('reading');let scale=Math.min(1,w/(m?360:1090),h/(m?630:660));document.body.style.zoom=scale;document.body.style.height=Math.floor(h/scale)+'px';layoutText()}
  addEventListener('resize',fit);fit();connect()
 }
