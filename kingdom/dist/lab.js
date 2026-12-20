@@ -91,7 +91,7 @@ function question(){
    feedback.textContent=r.error||cases[bad][0]+tr(' · нужно ',' · kerak ')+short(cases[bad][1])+tr(', вышло ',', natija ')+short(r.results?.[bad]);
    if(i===17||i===35) strikes=r.error?0:Math.floor(3*bad/cases.length);attempts[i]=(attempts[i]||0)+1;save();return
   }
-  if(i===17||i===35)strikes=3;state.won=true;if(i===state.done)state.done++;burst=1;refresh();question();renderMap()
+  if(i===17||i===35)strikes=3;window.lessonUpdate?.(i);state.won=true;if(i===state.done)state.done++;burst=1;refresh();question();renderMap()
  },'primary');
  btn(bar,tr('Сброс','Tiklash'),()=>{editor.value=starter;editor.oninput();editor.focus()});
 }
