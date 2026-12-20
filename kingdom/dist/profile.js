@@ -3,7 +3,7 @@ let account=null,slot='falcon-v01',pending=false,offline=false,loaded=false,last
 const alias=['Falcon','Knight','Wizard','Ranger','Adventurer'];
 function layoutText(){
  $('profile').textContent=account?.handle||tr('Профиль','Profil');
- $('journal').textContent=tr('Квесты ','Kvestlar ')+state.done+'/18   ·   ◈ '+gold();
+ $('journal').textContent=tr('Квесты ','Kvestlar ')+state.done+'/36   ·   ◈ '+gold();
  $('swap').textContent=document.body.classList.contains('reading')?tr('К игре','O‘yinga'):tr('К заданию','Topshiriqqa');
  document.querySelector('[data-i=demo]').textContent=account?(offline?tr('Локально · повторить в профиле','Mahalliy · profilda qayta urining'):pending?tr('Сохранение…','Saqlanmoqda…'):tr('Облако · ','Bulut · ')+account.guild):tr('Гость · сохранение на устройстве','Mehmon · qurilmada saqlanadi')
 }
@@ -21,12 +21,12 @@ async function api(data){
 }
 function activate(a,importing=false){
  account=a;slot='falcon-03-'+a.handle;let cache={};try{cache=JSON.parse(localStorage.getItem(slot)||'{}')}catch{}
- state.done=Math.max(a.done,cache.done||0);state.name=a.handle.split('-')[0];state.q=Math.min(17,state.done);state.won=state.failed=false;strikes=0;state.tab='guide';state.health=5;
+ state.done=Math.max(a.done,cache.done||0);state.name=a.handle.split('-')[0];state.q=Math.min(35,state.done);state.won=state.failed=false;strikes=0;state.tab='guide';state.health=5;
  loot.clear();for(let i=0;i<3;i++)if((a.loot&(1<<i))||cache.loot?.includes(i))loot.add(i);
  Object.keys(attempts).forEach(k=>delete attempts[k]);Object.assign(attempts,cache.attempts||{});lastSave=JSON.stringify({done:a.done,loot:a.loot});spawn();sync()
 }
 function profilePanel(){
- keys.clear();modal(tr('Профиль героя','Qahramon profili'),account?account.handle+' · '+account.guild+' · '+state.done+'/18':tr('Вход через аккаунт сайта. Для регистрации выбери игровой ник и учебную группу. ФИО не нужны.','Sayt hisobidan kirish. O‘yin nomi va guruhni tanla. Ism-familiya kerak emas.'));
+ keys.clear();modal(tr('Профиль героя','Qahramon profili'),account?account.handle+' · '+account.guild+' · '+state.done+'/36':tr('Вход через аккаунт сайта. Для регистрации выбери игровой ник и учебную группу. ФИО не нужны.','Sayt hisobidan kirish. O‘yin nomi va guruhni tanla. Ism-familiya kerak emas.'));
  let el=$('modalBody');
  if(!loaded){btn(el,tr('Повторить подключение','Qayta ulanish'),()=>connect(true));return}
  if(account){
@@ -39,9 +39,9 @@ function profilePanel(){
 async function connect(show=false){try{let a=await api();loaded=true;if(a)activate(a);if(show)profilePanel()}catch{loaded=false;if(show)modal(tr('Гостевой режим','Mehmon rejimi'),tr('Вход недоступен. Прогресс сохраняется в этом браузере.','Kirish mavjud emas. Natija brauzerda saqlanadi.'))}}
 function setup(){
  $('profile').onclick=profilePanel;
- $('journal').onclick=()=>{modal(tr('Журнал квестов','Kvestlar jurnali'),$('chapters').textContent);let el=$('modalBody');[...$('steps').children].forEach((b,i)=>{btn(el,b.textContent,()=>{$('modal').close();selectQuest(zone()*6+i)},'option').disabled=b.disabled})};
+ $('journal').onclick=()=>{modal(tr('Журнал квестов','Kvestlar jurnali'),$('chapters').textContent);let el=$('modalBody');[...$('steps').children].forEach((b,i)=>{btn(el,b.textContent,()=>{$('modal').close();selectQuest(Math.floor(state.q/6)*6+i)},'option').disabled=b.disabled})};
  $('swap').onclick=()=>{keys.clear();document.body.classList.toggle('reading');layoutText()};
- $('changelog').onclick=()=>modal('v0.3 · Falcon Play',tr('Профили, облачные сохранения и журнал квестов. Список Wiki разделён на страницы.','Profillar, bulutli saqlash va kvestlar jurnali. Wiki sahifalarga bo‘lindi.'));
+ $('changelog').onclick=()=>modal('v0.4 · Falcon Play',tr('36 квестов. Пиши и исправляй код на Python. Каждый запуск проверяет несколько ситуаций.','36 kvest. Python kodini yoz va tuzat. Har safar bir nechta holat tekshiriladi.'));
  function fit(){let w=innerWidth,h=innerHeight,m=w<720&&h>w;document.body.classList.toggle('mobile',m);if(!m)document.body.classList.remove('reading');let scale=Math.min(1,w/(m?360:1090),h/(m?630:660));document.body.style.zoom=scale;document.body.style.height=Math.floor(h/scale)+'px';layoutText()}
  addEventListener('resize',fit);fit();connect()
 }
