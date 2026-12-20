@@ -18,3 +18,13 @@ body:not(.mobile) .allarticles{display:none}body:not(.mobile) .top{flex-wrap:now
 dialog .tg{display:block;margin-top:16px}
 .mobile footer [data-i=demo]{display:none}
 @container (max-height:540px){.answering .quest h2{font-size:18px}#options textarea{height:115px;font-size:14px;padding:5px}}
+#lesson{color:#ffda83;border:1px solid #91774c;background:#30291f;white-space:nowrap}
+#lesson.live{font-variant-numeric:tabular-nums;color:#83ebc0;border-color:#45786d;background:#123431}
+.mobile nav{gap:2px}
+.mobile nav button{font-size:12px;padding:6px}
+#lessonTitle{color:#ffda83}
+.roomStats{font-variant-numeric:tabular-nums}
+#seats{margin:10px 0;background:#0f1c2b;border-radius:7px;padding:9px;font-size:14px;line-height:1.4}
+#seats>div{display:grid;grid-template-columns:1fr 1.6fr 1fr 28px;padding:6px;border-bottom:1px solid #28394b}
+#seats .asking{color:#ffe593;background:#443722}
+#seats span:last-child{color:#93edc7}
