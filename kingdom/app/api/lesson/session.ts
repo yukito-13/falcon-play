@@ -4,6 +4,11 @@ export async function processLesson(db:D1Database,b:any,host?:string){
  const now=Date.now(), action=b.action
  const gone=()=>send({error:'closed'},410)
  const invalid=()=>send({error:'invalid'},400)
+ if(action==='expire'){
+  if(typeof b.code!=='string'||!/^\d{6}$/.test(b.code))return invalid()
+  await db.prepare('DELETE FROM lessons WHERE code=? AND ends<=?').bind(b.code,now).run()
+  return send({ok:true})
+ }
  if(['start','board','end'].includes(action)){
   if(!host)return send({error:'signin'},401)
   if(action==='start'){
@@ -18,6 +23,7 @@ export async function processLesson(db:D1Database,b:any,host?:string){
    return send({error:'busy'},503)
   }
   if(action==='end'){
+   if(typeof b.code!=='string'||!/^\d{6}$/.test(b.code))return invalid()
    await db.prepare('DELETE FROM lessons WHERE host=? AND code=?').bind(host,b.code).run()
    return send({ended:true})
   }
@@ -27,11 +33,19 @@ export async function processLesson(db:D1Database,b:any,host?:string){
   return send({...room,now,rows:rows.results})
  }
  if(typeof b.code!=='string'||!/^\d{6}$/.test(b.code)||!Number.isInteger(b.quest)||b.quest<1||b.quest>36)return invalid()
- if(typeof b.token!=='string'||!/^[a-f0-9-]{36}$/.test(b.token))return invalid()
+ if(typeof b.token!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(b.token))return invalid()
  const room=await db.prepare('SELECT code,ends,goal FROM lessons WHERE code=? AND ends>?').bind(b.code,now).first<Lesson>()
  if(!room)return gone()
+ if(action==='leave'){
+  await db.prepare('DELETE FROM seats WHERE room=? AND token=?').bind(b.code,b.token).run()
+  return send({left:true})
+ }
  if(action==='join'){
-  await db.prepare('INSERT OR IGNORE INTO seats(token,room,number,quest) SELECT ?,?,count(*)+1,? FROM seats WHERE room=? HAVING count(*)<50').bind(b.token,b.code,b.quest,b.code).run()
+  await db.prepare(`WITH RECURSIVE slots(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM slots WHERE n<50)
+    INSERT OR IGNORE INTO seats(token,room,number,quest)
+    SELECT ?,?,n,? FROM slots WHERE n NOT IN (SELECT number FROM seats WHERE room=?)
+    AND EXISTS (SELECT 1 FROM lessons WHERE code=? AND ends>?) ORDER BY n LIMIT 1`)
+    .bind(b.token,b.code,b.quest,b.code,b.code,now).run()
  }else if(action==='progress'){
   if(typeof b.help!=='boolean'||!Number.isSafeInteger(b.solved)||b.solved<0||b.solved>=2**36)return invalid()
   await db.prepare('UPDATE seats SET quest=?,help=?,solved=solved | ? WHERE token=? AND room=?').bind(b.quest,+b.help,b.solved,b.token,b.code).run()
