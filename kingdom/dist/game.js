@@ -1,10 +1,10 @@
 'use strict';
 const $=x=>document.getElementById(x);
-const translations={
+const translations={tg:['✈ Обратная связь','✈ Fikr bildirish'],
 world:['Королевство','Qirollik'],map:['Карта королевства','Qirollik xaritasi'],chapter:['ГЛАВА I · ФАЛЬКОНИЯ','I BOB · FALKONIYA'],village:['Деревня Рассвета','Tong qishlog‘i'],solo:['Одиночное приключение','Yakka sarguzasht'],move:['Движение','Harakat'],talk:['Взаимодействовать','Muloqot'],bag:['Инвентарь','Inventar'],guide:['Гайд','Qo‘llanma'],task:['Задание','Topshiriq'],start:['Начать задание','Topshiriqni boshlash'],next:['Следующий квест','Keyingi kvest'],retry:['Повторить гайд','Qo‘llanmani takrorlash'],progress:['ПРОГРЕСС КАМПАНИИ','KAMPANIYA JARAYONI'],gold:['золота','oltin'],library:['Библиотека Кодекса','Kodeks kutubxonasi'],back:['Вернуться в деревню','Qishloqqa qaytish'],demo:['Тестовая сборка · Прогресс хранится на устройстве','Sinov versiyasi · Natijalar qurilmada saqlanadi'],updates:['Обновления','Yangilanishlar']};
 let saved={};try{saved=JSON.parse(localStorage.getItem(slot)||'{}')||{}}catch{}
-const state={lang:saved.lang===1?1:0,done:Math.min(18,Math.max(0,Number(saved.done)||0)),name:['Adventurer','Falcon','Knight','Wizard','Ranger'].includes(saved.name)?saved.name:'Adventurer',view:'game',tab:'guide',q:0,failed:false,won:false,variant:0,health:5};
-state.q=Math.min(17,state.done);
+const state={lang:saved.lang===1?1:0,done:Math.min(36,Math.max(0,Number(saved.done)||0)),name:['Adventurer','Falcon','Knight','Wizard','Ranger'].includes(saved.name)?saved.name:'Adventurer',view:'game',tab:'guide',q:0,failed:false,won:false,variant:0,health:5};
+state.q=Math.min(35,state.done);
 const tr=(ru,uz)=>state.lang?uz:ru;
 const quests=[
 {title:['Зов хранителя','Qo‘riqchining chaqiruvi'],npc:['Хранитель Алрик','Qo‘riqchi Alrik'],icon:'🧙',story:['Кодекс расколот. Произнеси первое заклинание, чтобы разбудить его силу.','Kodeks parchalanib ketdi. Kuchini uyg‘otish uchun ilk afsunni ayt.'],theory:['Функция print() выводит текст на экран. Строки заключаются в кавычки.','print() funksiyasi matnni ekranga chiqaradi. Satrlar qo‘shtirnoq ichida yoziladi.'],example:'print("Falcon")',questions:[{code:'print("Magic")',a:['Magic','"Magic"','print'],correct:0},{code:'print("Knight")',a:['print','Knight','"Knight"'],correct:1},{code:'print("Gold")',a:['"Gold"','print','Gold'],correct:2}]},
@@ -26,11 +26,11 @@ function view(name){state.view=name;document.querySelectorAll('.view').forEach(v
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));$('brand').onclick=e=>{e.preventDefault();view('game')};$('language').onclick=()=>{state.lang=1-state.lang;sync()};
 let articleIndex=0,page=0;function renderWiki(){const f=$('search').value.toLowerCase();const list=$('articles');list.replaceChildren();wiki.forEach((w,i)=>{if(f&&!w[0].toLowerCase().includes(f)&&!w[1].toLowerCase().includes(f)&&!w[3].toLowerCase().includes(f))return;const b=document.createElement('button');b.textContent=w[state.lang];b.onclick=()=>{articleIndex=i;list.closest('.wikiwrap').classList.add('detail');renderWiki()};list.append(b)});let all=[...list.children],count=Math.max(1,Math.ceil(all.length/5));page=Math.min(count-1,page);all.forEach((b,i)=>{b.hidden=Math.floor(i/5)!==page;b.classList.toggle('current',b.textContent===wiki[articleIndex][state.lang])});let pg=$('pages');pg.replaceChildren();btn(pg,'−',()=>{page--;renderWiki()}).disabled=!page;pg.append(' '+(page+1)+' / '+count+' ');btn(pg,'+',()=>{page++;renderWiki()}).disabled=page>=count-1;if(!all.length)list.textContent=tr('Нет совпадений','Natija yo‘q');const w=wiki[articleIndex];const a=$('article');a.replaceChildren();btn(a,tr('Все статьи','Barcha maqolalar'),()=>a.closest('.wikiwrap').classList.remove('detail'),'allarticles');for(const [tag,txt] of [['h2',w[state.lang]],['p',w[2][state.lang]],['pre',w[3]],['h3',tr('Результат','Natija')],['pre',w[4]]]){const e=document.createElement(tag);e.textContent=txt;a.append(e)}}$('search').oninput=()=>{page=0;renderWiki()};
 function modal(title,body){$('modalBody').replaceChildren();let h=document.createElement('h2');h.textContent=title;let p=document.createElement('p');p.textContent=body;$('modalBody').append(h,p);if(!$('modal').open)$('modal').showModal()}
-$('settings').onclick=()=>{keys.clear();modal(tr('Настройки','Sozlamalar'),tr('Выбери вымышленное имя. Настоящие данные не нужны.','To‘qima nom tanla. Haqiqiy ma’lumot kerak emas.'));const s=document.createElement('select');['Adventurer','Falcon','Knight','Wizard','Ranger'].forEach(x=>{const o=document.createElement('option');o.textContent=x;o.value=x; s.append(o)});s.value=state.name;s.onchange=()=>{state.name=s.value;sync()};$('modalBody').append(s)};
+$('settings').onclick=()=>{keys.clear();modal(tr('Настройки','Sozlamalar'),tr('Выбери вымышленное имя. Настоящие данные не нужны.','To‘qima nom tanla. Haqiqiy ma’lumot kerak emas.'));const s=document.createElement('select');['Adventurer','Falcon','Knight','Wizard','Ranger'].forEach(x=>{const o=document.createElement('option');o.textContent=x;o.value=x; s.append(o)});s.value=state.name;s.onchange=()=>{state.name=s.value;sync()};$('modalBody').append(s,document.querySelector('footer .tg').cloneNode(true))};
 function marker(x,y,text){ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#0b1320e0';ctx.fillRect(x-ctx.measureText(text).width/2-5,y-13,ctx.measureText(text).width+10,17);ctx.fillStyle='#f5e7c4';ctx.fillText(text,x,y)}
 const zones=[['Деревня Рассвета','Tong qishlog‘i'],['Шепчущий лес','Shivirlovchi o‘rmon'],['Чёрный бастион','Qora qal’a']];
 const actors=[...quests.map(q=>q.npc),['Следопыт Лин','Izquvar Lin'],['Алхимик Роза','Alkimyogar Roza'],['Друид Финн','Druid Finn'],['Страж Айрис','Soqchi Iris'],['Мастер Оуэн','Usta Owen'],['Варг • Страж печати','Varg • Muhr soqchisi']];
-const L=a=>a[state.lang], zoneOf=i=>Math.floor(i/6), zone=()=>zoneOf(state.q);
+const L=a=>a[state.lang], zoneOf=i=>Math.floor(i/6)%3, zone=()=>zoneOf(state.q);
 function lesson(title,story,topic,theory,example,out,build,mode='input'){
  const i=quests.length,who=zoneOf(i)*3+Math.floor(i%6/2);
  const questions=Array.from({length:8},(_,v)=>{const [code,result,wrong]=build(v+3);return {code,result:String(result),wrong}});
@@ -47,11 +47,11 @@ lesson(['Руны эха','Aks-sado runalari'],['Восстанови пропу
 lesson(['Сумка друида','Druid xaltasi'],['Извлеки из сумки нужную траву.','Xaltadan kerakli o‘tni ol.'],['Индексы','Indekslar'],['Индекс 0 у первого элемента, 1 у второго. Индекс -1 у последнего.','Birinchi indeks 0, ikkinchisi 1. Oxirgisi -1.'],'print(["A", "B"][-1])','B',n=>['herbs = ["Mint", "Rose", "Fern"]\nprint(herbs['+[0,1,-1][n%3]+'])',['Mint','Rose','Fern'][n%3]]);
 lesson(['Круг светляков','Yog‘du qo‘ng‘izlar'],['Сложи огоньки, чтобы зажечь ворота бастиона.','Qal’a darvozasini yoqish uchun chiroqlarni jamla.'],['Накопление','Yig‘ish'],['total += x прибавляет x к текущей сумме на каждом шаге.','total += x har qadamda x ni joriy yig‘indiga qo‘shadi.'],'total = 0\nfor x in [1, 2]:\n    total += x\nprint(total)','3',n=>['s = 1\nfor x in ['+n+', 2, 3]:\n    s += x\nprint(s)',n+6,[n+5,n*6]],'pick');
 lesson(['Код ворот','Darvoza kodi'],['Считай три символа с пластины.','Lavhadan uchta belgini o‘qi.'],['Срез строки','Satr kesimi'],['s[a:b] берёт символы с позиции a до b, исключая b. Счёт начинается с нуля.','s[a:b] a dan b gacha oladi, b kirmaydi. Hisob 0 dan boshlanadi.'],'print("Falcon"[1:4])','alc',n=>['print("'+n+'RUNE"[1:4])',(n+'RUNE').slice(1,4)]);
-lesson(['Ключ из пепла','Kul kaliti'],['Исправь проверку равенства, чтобы открыть замок.','Qulfni ochish uchun tenglik tekshiruvini tuzat.'],['Равенство','Tenglik'],['= записывает значение, == сравнивает два значения. Замени ?.','= qiymat beradi, == ikki qiymatni solishtiradi. ? ni almashtir.'],'print(5 == 5)','True',n=>['key = '+n+'\nif key ? '+n+':\n    print("Open")','==',['=','!=']],'fix');
+lesson(['Ключ из пепла','Kul kaliti'],['Исправь проверку равенства, чтобы открыть замок.','Qulfni ochish uchun tenglik tekshiruvini tuzat.'],['Равенство','Tenglik'],['= записывает значение, == сравнивает два значения. Проверь условие.','= qiymat beradi, == ikki qiymatni solishtiradi. Shartni tekshir.'],'print(5 == 5)','True',n=>['key = '+n+'\nif key ? '+n+':\n    print("Open")','==',['=','!=']],'fix');
 lesson(['Кристаллы башни','Minora kristallari'],['Определи заряд последнего кристалла.','Oxirgi kristall quvvatini top.'],['Метод append','append usuli'],['append добавляет один элемент в конец списка. Сам список изменяется.','append ro‘yxat oxiriga bitta element qo‘shadi. Ro‘yxat o‘zgaradi.'],'a = [4]\na.append(7)\nprint(a[-1])','7',n=>['a = [2, '+n+']\na.append(a[1] + 4)\nprint(a[-1])',n+4]);
 lesson(['Меч Оуэна','Owen qilichi'],['Вычисли силу оружия после закалки.','Toblangan qurol kuchini hisobla.'],['Аргументы','Argumentlar'],['При вызове функции аргумент заменяет параметр. return передаёт значение обратно.','Funksiya chaqirilganda parametr argument qiymatini oladi. return natijani qaytaradi.'],'def power(x):\n    return x * 2\nprint(power(4))','8',n=>['def forge(x):\n    return x * 3 + 1\nprint(forge('+n+'))',n*3+1]);
 lesson(['Щит Варга','Varg qalqoni'],['Найди сумму чётных зарядов, чтобы пробить щит.','Qalqonni yorish uchun juft zaryadlar yig‘indisini top.'],['Фильтр в цикле','Siklda saralash'],['У чётного числа остаток от деления на 2 равен 0. Суммируй только подходящие числа.','Juft son 2 ga qoldiqsiz bo‘linadi. Faqat mos sonlarni qo‘sh.'],'print(8 % 2 == 0)','True',n=>['s = 0\nfor x in [2, '+n+', 6]:\n    if x % 2 == 0:\n        s += x\nprint(s)',8+(n%2?0:n)]);
-lesson(['Варг • Последняя печать','Varg • So‘nggi muhr'],['Сломай три печати Варга. С каждым ударом меняется заклинание.','Vargning uch muhrini buz. Har zarbada afsun o‘zgaradi.'],['Функция и цикл','Funksiya va sikl'],['Сначала вычисли результат функции для каждого элемента. Затем сложи результаты. Ошибка отнимает сердце.','Har bir element uchun funksiya natijasini top. So‘ng natijalarni qo‘sh. Xato bitta yurak oladi.'],'def hit(x):\n    return x + 1\nprint(hit(2) + hit(3))','7',n=>['def hit(x):\n    return x * '+(2+n%3)+' - 1\ns = 0\nfor x in [2, '+n+']:\n    s += hit(x)\nprint(s)',(2+n)*(2+n%3)-2]);
+lesson(['Варг • Последняя печать','Varg • So‘nggi muhr'],['Сломай три печати Варга. С каждым ударом меняется заклинание.','Vargning uch muhrini buz. Har zarbada afsun o‘zgaradi.'],['Функция и цикл','Funksiya va sikl'],['Сначала вычисли результат функции для каждого элемента. Затем сложи результаты. ','Har bir element uchun funksiya natijasini top. So‘ng natijalarni qo‘sh. Xato bitta yurak oladi.'],'def hit(x):\n    return x + 1\nprint(hit(2) + hit(3))','7',n=>['def hit(x):\n    return x * '+(2+n%3)+' - 1\ns = 0\nfor x in [2, '+n+']:\n    s += hit(x)\nprint(s)',(2+n)*(2+n%3)-2]);
 const loot=new Set((saved.loot||[]).filter(i=>[0,1,2].includes(i))), attempts=saved.attempts||{};
 let strikes=0,burst=0;
 const gold=()=>state.done*25+loot.size*50;
@@ -60,47 +60,31 @@ function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.te
 function refresh(){layoutText();
  $('player').textContent=account?.handle||state.name;$('level').textContent=tr('Ур. ','Dar. ')+(state.done+1);
  $('hearts').textContent='♥ '.repeat(state.health)+'♡ '.repeat(5-state.health);
- $('xpbar').style.width=state.done/18*100+'%';$('money').textContent=gold();
+ $('xpbar').style.width=state.done/36*100+'%';$('money').textContent=gold();
  $('side').textContent='✦ '+tr('Тайники','Sirlar')+' '+loot.size+'/3';
- let list=$('steps');list.replaceChildren();$('chapters').textContent=L(zones[zone()])+' · '+state.done+'/18 · '+(state.done*100)+' XP';
- quests.forEach((q,i)=>{if(zoneOf(i)!==zone())return;let b=btn(list,(i<state.done?'✓ ':i>state.done?'🔒 ':'')+(i+1)+' · '+L(q.title),()=>selectQuest(i),'step '+(i<state.done?'done ':'')+(i===state.q?'current':''));b.disabled=i>state.done});
+ let list=$('steps');list.replaceChildren();$('chapters').textContent=L(zones[zone()])+' · '+state.done+'/36 · '+(state.done*100)+' XP';
+ quests.forEach((q,i)=>{if(Math.floor(i/6)!==Math.floor(state.q/6))return;let b=btn(list,(i<state.done?'✓ ':i>state.done?'🔒 ':'')+(i+1)+' · '+L(q.title),()=>selectQuest(i),'step '+(i<state.done?'done ':'')+(i===state.q?'current':''));b.disabled=i>state.done});
  save()
 }
 function sync(){
  document.documentElement.lang=state.lang?'uz':'ru';document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L(translations[e.dataset.i]));
  document.querySelectorAll('[data-i=village]').forEach(e=>e.textContent=L(zones[zone()]));
- document.querySelector('[data-i=chapter]').textContent=tr('ГЛАВА ','BOB ')+['I','II','III'][zone()]+' · '+tr('ФАЛЬКОНИЯ','FALKONIYA');
+ document.querySelector('[data-i=chapter]').textContent=tr('ГЛАВА ','BOB ')+['I','II','III','IV','V','VI'][Math.floor(state.q/6)]+' · '+tr('ФАЛЬКОНИЯ','FALKONIYA');
  $('language').textContent=tr('UZ','RU');refresh();renderQuest();renderWiki();renderMap()
 }
 function renderQuest(){
- let q=quests[state.q];$('qnum').textContent=tr('КВЕСТ ','KVEST ')+(state.q+1)+' / 18';$('qtitle').textContent=L(q.title);$('npcname').textContent=L(q.npc);$('npcicon').textContent=q.icon;$('story').textContent=L(q.story);$('theory').textContent=L(q.theory);$('example').textContent=q.example;
+ let q=quests[state.q];$('qnum').textContent=tr('КВЕСТ ','KVEST ')+(state.q+1)+' / 36';$('qtitle').textContent=L(q.title);$('npcname').textContent=L(q.npc);$('npcicon').textContent=q.icon;$('story').textContent=L(q.story);$('theory').textContent=L(q.theory);$('example').textContent=q.example;
  $('reward').textContent=state.done>state.q?'✓':'+100 XP';showTab(state.tab);question()
 }
-function question(){
- const q=quests[state.q],t=q.questions[((attempts[state.q]||0)+strikes)%q.questions.length],el=$('options');
- el.replaceChildren();$('next').hidden=!state.won||state.q===17;$('retry').hidden=!state.failed;
- $('question').textContent=(state.q===17?'⚔ '+(strikes+1)+'/3 · ':'')+(state.q===2?tr('Сколько раз выполнится print()?','print() necha marta bajariladi?'):q.mode==='fix'?tr('Чем заменить знак ?','? o‘rniga nima yoziladi?'):tr('Что выведет код?','Kod nimani chiqaradi?'));
- let pre=document.createElement('pre');pre.textContent=t.code;el.append(pre);
- $('feedback').textContent=state.failed?tr('Ошибка. Вернись к гайду и попробуй другой вариант.','Xato. Qo‘llanmani o‘qi va boshqa variantni sinab ko‘r.'):state.won?tr('Квест выполнен!','Kvest bajarildi!'):'';
- function check(ok){
- if(state.failed||state.won)return;
- if(!ok){state.failed=true;attempts[state.q]=(attempts[state.q]||0)+1;state.health--;if(!state.health){strikes=0;spawn();modal(tr('Возрождение','Qayta tirilish'),tr('Сокол вернул тебя к началу локации. Повтори гайд для восстановления здоровья.','Lochin seni ortga qaytardi. Kuch yig‘ish uchun qo‘llanmani takrorla.'))}refresh();question();return}
- burst=1;if(state.q===17&&strikes<2){strikes++;question();$('feedback').textContent=tr('Печать разрушена!','Muhr buzildi!');return}
- state.won=true;if(state.q===state.done)state.done++;refresh();question();
- if(state.q===2)$('feedback').textContent=tr('Мост восстановлен!','Ko‘prik tiklandi!');
- if(state.q===17){$('feedback').textContent=tr('Варг побеждён!','Varg yengildi!');modal(tr('Хранитель Кодекса','Kodeks qo‘riqchisi'),tr('Все 18 фрагментов собраны. В переплёте спрятана карта Стальной империи…','18 bo‘lak yig‘ildi. Muqovada Po‘lat imperiya xaritasi yashiringan…'))}
- }
- if(t.a||t.wrong){let a=t.a||[t.result,...t.wrong.map(String)];let right=t.a?a[t.correct]:t.result;let k=t.a?0:(state.q+(attempts[state.q]||0))%3;[...a.slice(k),...a.slice(0,k)].forEach(v=>{btn(el,v,()=>check(v===right),'option').disabled=state.failed||state.won})}
- else if(!state.failed&&!state.won){let inp=document.createElement('input');inp.placeholder=tr('Вывод без кавычек','Natija qo‘shtirnoqsiz');inp.maxLength=32;inp.autocomplete='off';el.append(inp);let submit=()=>{if(inp.value.trim())check(inp.value.trim()===t.result)};inp.onkeydown=e=>{if(e.key==='Enter')submit()};btn(el,tr('Проверить','Tekshirish'),submit,'primary')}
-}
-function selectQuest(i){if(i>state.done||i<0||i>=18)return;let changed=zoneOf(i)!==zone();if(i!==state.q||state.won){strikes=0;state.failed=false;state.won=false}state.q=i;state.tab='guide';if(changed)spawn();if(!state.health)state.health=5;sync()}
+function selectQuest(i){if(i>state.done||i<0||i>=36)return;let changed=zoneOf(i)!==zone();if(i!==state.q||state.won){strikes=0;state.failed=false;state.won=false}state.q=i;state.tab='guide';if(changed)spawn();if(!state.health)state.health=5;sync()}
 $('guideTab').onclick=()=>showTab('guide');$('taskTab').onclick=$('start').onclick=()=>showTab('task');$('next').onclick=()=>selectQuest(state.q+1);$('retry').onclick=()=>{state.failed=false;if(!state.health)state.health=5;state.tab='guide';sync()};
 function renderMap(){
- let el=$('regions');el.replaceChildren();[...zones,['Стальная империя','Po‘lat imperiya'],['Теневое королевство','Soya qirolligi'],['Механический архипелаг','Mexanik arxipelag']].forEach((a,i)=>{
- let open=i<3&&state.done>=i*6,b=btn(el,'',()=>{selectQuest(Math.min(state.done,i*6+5));view('game')},'region');b.disabled=!open;b.innerHTML='<b>'+L(a)+'</b><p>'+(i<3?'Python · '+(i*6+1)+'–'+(i*6+6):['C++','Cybersecurity','Foundation'][i-3])+'</p>'+(open?tr('Войти','Kirish'):'🔒 '+(i<3?tr('Пройди квест ','Kvestni yakunla ')+i*6:tr('Скоро','Tez orada')));if(i<3){b.style.backgroundImage='linear-gradient(#07122277,#071222ee),url(assets/'+(i?'realm':'village')+'.webp)';b.style.backgroundSize=i?'100% 200%':'cover';b.style.backgroundPosition=i===2?'bottom':'top'}
+ let el=$('regions');el.replaceChildren();[...zones,...zones.map(a=>a.map(x=>x+' II'))].forEach((a,i)=>{
+ const z=i%3,open=state.done>=i*6,b=btn(el,'',()=>{selectQuest(Math.min(state.done,i*6+5));view('game')},'region');b.disabled=!open;b.innerHTML='<b>'+L(a)+'</b><p>Python · '+(i*6+1)+'–'+(i*6+6)+'</p>'+(open?tr('Войти','Kirish'):'🔒 '+tr('Пройди квест ','Kvestni yakunla ')+i*6);
+ b.style.backgroundImage='linear-gradient(#07122277,#071222ee),url(assets/'+(z?'realm':'village')+'.webp)';b.style.backgroundSize=z?'100% 200%':'cover';b.style.backgroundPosition=z===2?'bottom':'top'
  })}
 $('close').onclick=()=>$('modal').close();
-$('bag').onclick=()=>modal(L(translations.bag),[gold()+' ◈',state.done*100+' XP',tr('Фрагменты','Parchalar')+' '+state.done+'/18',...[[3,'Мостостроитель','Ko‘prik ustasi'],[6,'Герой деревни','Qishloq qahramoni'],[12,'Друг леса','O‘rmon do‘sti'],[18,'Победитель Варга','Varg g‘olibi']].filter(a=>state.done>=a[0]).map(a=>'★ '+a[state.lang+1]),...Array.from(loot,i=>'◆ '+L(relics[i]))].join(' · '));
+$('bag').onclick=()=>modal(L(translations.bag),[gold()+' ◈',state.done*100+' XP',tr('Фрагменты','Parchalar')+' '+state.done+'/36',...[[3,'Мостостроитель','Ko‘prik ustasi'],[6,'Герой деревни','Qishloq qahramoni'],[12,'Друг леса','O‘rmon do‘sti'],[18,'Победитель Варга','Varg g‘olibi']].filter(a=>state.done>=a[0]).map(a=>'★ '+a[state.lang+1]),...Array.from(loot,i=>'◆ '+L(relics[i]))].join(' · '));
 $('changelog').onclick=()=>modal('v0.2 · Living Kingdom',tr('18 квестов, 3 тайника и бой с Варгом. Прогресс сохраняется в браузере.','18 kvest, 3 sir va Varg bilan jang. Natijalar brauzerda saqlanadi.'));
 const relics=[['Перо сокола','Lochin pati'],['Лунная роса','Oy shabnami'],['Кристалл эха','Aks-sado kristalli']];
 const hints=[['Перейди мост и иди вверх до арки.','Ko‘prikdan o‘t va yuqoridagi ravoqqa bor.'],['Ищи у водопада слева внизу.','Past chapdagi sharsharadan izla.'],['Ищи справа от трона у жаровни.','Taxtdan o‘ngdagi olov yonidan izla.']];
@@ -118,10 +102,10 @@ function interact(){
  let z=zone(),n=nearest();keys.clear();
  if(z===1&&player.y<110)return modal(tr('Тайная роща','Yashirin bog‘'),tr('На камне выгравирован знак C++. Сокол нашёл дорогу к Стальной империи.','Toshda C++ belgisi. Lochin Po‘lat imperiya yo‘lini topdi.'));if(n<0)return $('side').onclick();
  if(n===3){if(loot.has(z))return $('side').onclick();let v=z+2;modal(L(relics[z]),tr('Расшифруй замок. Сколько символов выведет программа?','Qulfni och. Dastur nechta belgi chiqaradi?')+' print("x" * '+v+')');for(let k=2;k<=4;k++)btn($('modalBody'),k,()=>{if(k===v){loot.add(z);refresh();burst=1;modal(L(relics[z]),'+50 ◈')}else modal(tr('Замок закрыт','Qulf yopiq'),tr('Умножение повторяет строку.','Ko‘paytirish satrni takrorlaydi.'))});return}
- let start=z*6+n*2;if(!z)start=[0,1,2][n];let i=L(quests[state.q].npc)===L(actors[z*3+n])?state.q:Math.min(start+(z?1:0),Math.max(start,state.done));
+ let start=z*6+n*2;if(!z)start=[0,1,2][n];if(state.q>=18)start=18+z*6+n*2;let i=L(quests[state.q].npc)===L(actors[z*3+n])?state.q:Math.min(start+(z?1:0),Math.max(start,state.done));
  modal(L(actors[z*3+n]),i>state.done?tr('Сначала заверши предыдущие задания.','Avval oldingi topshiriqlarni bajar.'):L(quests[i].story));if(i<=state.done)btn($('modalBody'),L(quests[i].title),()=>{$('modal').close();selectQuest(i)},'primary');btn($('modalBody'),tr('Где искать тайник?','Sandiq qayerda?'),$('side').onclick)
 }
-$('interact').onclick=interact;window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(state.view!=='game'||$('modal').open||document.body.classList.contains('reading'))return;let k=e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key.toLowerCase();k=({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k;if(['w','a','s','d'].includes(k)){e.preventDefault();keys.add(k)}if(k==='e'&&!e.repeat)interact()});window.addEventListener('keyup',e=>{let k=e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key.toLowerCase();keys.delete(({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k)});window.addEventListener('blur',()=>keys.clear());document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k)};b.onpointerup=b.onpointercancel=()=>keys.delete(k);b.onlostpointercapture=()=>keys.delete(k)});
+$('interact').onclick=interact;window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(e.target.tagName))return;if(state.view!=='game'||$('modal').open||document.body.classList.contains('reading'))return;let k=e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key.toLowerCase();k=({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k;if(['w','a','s','d'].includes(k)){e.preventDefault();keys.add(k)}if(k==='e'&&!e.repeat)interact()});window.addEventListener('keyup',e=>{let k=e.code.startsWith('Key')?e.code.slice(3).toLowerCase():e.key.toLowerCase();keys.delete(({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'})[k]||k)});window.addEventListener('blur',()=>keys.clear());document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k)};b.onpointerup=b.onpointercancel=()=>keys.delete(k);b.onlostpointercapture=()=>keys.delete(k)});
 const P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 const robe=['#8d58ce','#c15c31','#53854b','#467956','#b34067','#3fa19e','#345ca7','#bd693a','#813586'];
 function draw(x,y,id,t,dir='s',walk=false){
@@ -156,7 +140,7 @@ function loop(now){
  for(const [x,y] of !z?[[85,151]]:z===1?[]:[[419,58],[755,58],[105,260],[1170,260]]){light(x,y,46+Math.sin(t*11)*5,'#ff9b33aa');for(let j=0;j<6;j++)P(x+8*Math.sin(t*5+j),y-(j*9+t*29)%42,2,4,'#ffdc61')}
  if(z===1)for(let j=0;j<26;j++){let x=135+j*39+11*Math.sin(t+j),y=175+100*Math.sin(t*.5+j*9);P(x,y,3,3,'#fff995');light(x,y,10,'#fff14577')}
  let [cx,cy]=points[z][3];P(cx-16,cy-22,32,23,'#392139');P(cx-14,cy-20,28,18,'#a55727');P(cx-14,cy-14,28,4,'#ffcb58');P(cx-3,cy-15,6,8,'#ffe07b');if(loot.has(z))P(cx-14,cy-22,28,11,'#241827');else light(cx,cy-16,27,'#ffca5688');
- points[z].slice(0,3).forEach(([x,y],j)=>{let id=3*z+j;if(id===8&&state.done===18)return;draw(x,y,id,t);marker(x,y-(id===8?94:60),L(actors[id]));if(id===8){P(x-48,y-85,96,6,'#351331');P(x-48,y-85,32*(3-strikes),6,'#ee5163')}if(L(actors[id])===L(quests[state.q].npc)){ctx.fillStyle='#ffda66';ctx.font='bold 22px Georgia';ctx.fillText('!',x,y-(id===8?115:79)+Math.sin(t*3)*3)}});
+ points[z].slice(0,3).forEach(([x,y],j)=>{let id=3*z+j;if(id===8&&state.done===36)return;draw(x,y,id,t);marker(x,y-(id===8?94:60),L(actors[id]));if(id===8){P(x-48,y-85,96,6,'#351331');P(x-48,y-85,32*(3-strikes),6,'#ee5163')}if(L(actors[id])===L(quests[state.q].npc)){ctx.fillStyle='#ffda66';ctx.font='bold 22px Georgia';ctx.fillText('!',x,y-(id===8?115:79)+Math.sin(t*3)*3)}});
  let {x,y}=player;draw(x,y,-1,t,player.dir,dx||dy);marker(x,y-61,account?.handle||state.name);
  let fy=y-39+4*Math.sin(t*4);P(x-37,fy,16,7,'#512c22');P(x-26,fy-4,7,7,'#ffe9c7');P(x-20,fy,5,3,'#fbb846');for(let s of [-1,1])for(let j=0;j<5;j++)P(x-32+s*j*3,fy-j*Math.sin(t*9)*2,4,5,j>2?'#4d332d':'#c08c45');
  if(burst>0){burst-=dt;for(let i=0;i<18;i++)P(x+Math.cos(i*2)*(1-burst)*63,y-26+Math.sin(i*2)*(1-burst)*60,4,4,'#ffcb60')}
@@ -164,4 +148,4 @@ function loop(now){
  if(z===1&&player.y<110)msg=tr('E · Руны','E · Runalar');if($('near').textContent!==msg)$('near').textContent=msg;
  if(++frames&&now-ft>=1000){$('fps').textContent=Math.round(frames*1000/(now-ft))+' FPS';ft=now;frames=0}
 }
-spawn();sync();requestAnimationFrame(loop);setup()
+
